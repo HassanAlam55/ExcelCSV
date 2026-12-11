@@ -1,0 +1,299 @@
+Notes of things to do
+have variable beta and alph
+beta and alpha derived from real data.
+need to use non_extneded columns
+    do hybrid skip  ahead in no crash.
+    other steps in data prep that we skipped. 
+    the labels code has  lower case date change that.
+    time variant alpha beta - initially just use constant alpha and beta. redo with compute. 
+
+Approach: 
+    1. Multi-Class Drawdown Classifier with Multi-Horizon Validation for Drawdown
+    2. Model 2: Crash Prediction (Override)
+With Multi-Class Drawdown  
+    2 d matrix with drawdown and hulit-Horizon
+    Initially do binary
+    probalbity if binary does not work.
+to calcluate:
+    Phase 1: Use Your Current Empirical Weights
+        You mentioned you already have weights based on crash prediction:
+
+        HY Spread: 32%
+        Yield Curve: 29%
+        Market Breadth: ~15-20%
+        CAPE: ~10-15%
+        Spread Velocity: ~10-15%
+    Phase 2: If You Need to Optimize
+        Use weighted F1 grid search:    
+
+Doing Simplest model to create prediction colums
+
+Created combined simulated portfolio and now to do simualton of how to hedge.
+
+looks like doing short term spyputs during the draw down...
+
+Need to simulate option prices with SPX, VIX, and risk free rate.
+
+Need to visualize predictions
+
+
+Right now not predicting downturs or detectecing them. 
+Need to fix them. 
+
+predicting time horzion, drawdown and likelihood matrix
+Alternatives
+    1. Random Forrest vs elastic 
+    2. universal weights vs time horizon base weights
+    3. Muliple walk forwards in a future time. 
+First pass elastic net with universal weights. 
+Modify with time horizon or Random Forrest if approach does not work. 
+
+need to contineu it
+
+preciions = 0.27 and recall = 1. means biased sample
+Need to fix. 
+now recall is lo  z scores need to be recompute
+other alternatives
+
+I am using rolling z, so that's not a problem
+no predictive outcome.
+Going to change all scores to positive to see if that changes anything.
+
+making positive worked
+Now check random forest or other methods
+othersiwe try opimization with these results.
+
+other features to try
+
+Consider adding:
+
+VIX (volatility) - Direct fear gauge
+Put/Call ratio - Options market sentiment
+MOVE index - Bond market volatility
+Credit card delinquencies - Consumer stress (leading indicator)
+Momentum indicators - RSI, MACD for S&P 500
+Cross-asset correlations - Stock-bond correlation changes
+
+Going to download all 4 separately
+Combine them
+Do first order for daily and quarterly
+do z scores for all. 
+for RSI/MACD we can do with spx data
+    remember to do ahta. 
+
+    working on combining data
+
+need to combine new downloads with raw data all
+ will need to update furter
+
+ creadted readme to trackk in put ouput
+ excel files combined
+ file name in markdown MarketPredReadme.md
+ will work on it today
+ did not get time again
+ starting again
+
+for IEF dont need all data  - use ief close only and in analysis use the pct change and zscore for that
+ Calculate IEF daily returns: ief_returns = IEF_Close.pct_change()
+Calculate SPX daily returns: spx_returns = SPX_Close.pct_change()
+Rolling correlation: correlation = spx_returns.rolling(60).corr(ief_returns)
+
+
+next to do, i s modify process_market_data to:
+    1. read columns dynamically
+    2. compute as describe above  for IEF.
+
+    need to verify output and then develop model
+
+next chec output file and then experimeint with model
+working on it.
+still working on it. 
+
+next step take modify the function that takes process_market_data output and does predictions
+
+MarketCrashBackTest/cell 61 see how Raw_Inputs_All.csv is used because need to figure out the output and how it is used to 
+    creates real_data.csv and nonoverlap_labels becuase it seems to overlap with processed_mkt_data_features.csv
+
+    in MarketCrashBackTest/cell 62, code reararranges Raw_Inputs_all.csv to propper columsn and then then generates labels for crashes based on price_col
+    Things to do: 1. see how to replace that with all_market_data.csv. 2. do we do z_scores before or after doing labels for crashes. 
+
+labelling done on score files input processed_mkt_data_features.csv in MarketCrashBackTest.ipynb
+output is to 'nonoverlap_labels.csv' in './Output/crash_labels'
+need to make model now
+claude code in Empirical weights optimization outline function is generate_drawdown_predictions
+got data out. now to make model
+new data does not improve results.
+Explore alternative models
+
+Next try in order
+    1. Random forest
+    2. XG Boost
+    3. Ensemble Approach
+    4. Two stage smethod (in the same chat that has random forest and xgboos as options)
+
+    radforest, xgoost give similar results to the previous method.
+    Now to try ensemble approach
+    and then two stage
+    the the modifications suggested.  in the preivious menthod
+    claude suggested logistic regression.
+    will look at results.s
+    try logistic regress
+    done two stage ensembled. - need to examines
+    got results, not to run simulations 
+    try today
+    trying from cambridge
+    try to do it twice a day.
+    up at 2am
+    got prof to work with. 
+    got papers to read on bear market. 
+    to be read
+    found some more papers
+    hard to understand Prof's paper 130 pages, no data sources found yet. 
+    created code to backtest. 
+    adjusted generate_drawdown_predictions_ensemble to save to file without datestamp
+     file name is drawdown_2stage_addsim'
+     ran backtest. Did not pick up two downturns that dominated
+     need to fix that
+     working on fixing data gaps
+     debugging error in prediction. 
+     fixed 2008, need to verify
+     ran the code not to run end to end is it over fitting 
+     then work on 202
+     skipped a day
+     deleted extra items in the files 
+     will work on it today
+    finally have time to look into it
+    seem to have got probablities on all downturns. 
+    will try today again
+    got it done, but results are not as much as expected.
+
+    redoing heding with prob. This is the error I get:
+    run_hedge_backtest v2.2 — 2026-03-08 11:42:23
+            Loaded 10,736 rows  |  1996-01-01 → 2026-01-23
+            WARNING: conviction_probability not found — falling back to ensemble_probability
+            WARNING: model_std not found — uncertainty veto disabled for this run
+            WARNING: prob_upper/prob_lower not found — lower-bound sizing disabled for this run
+            HY level override   : 0 days (hy_spread ≥ 999%)
+            HY delta override   : 0 days (hy_spread_delta ≥ None)
+            Uncertainty vetoed  : 0 days suppressed (model_std > 0.2)
+            Hedge triggered on  : 568 days (5.3% of history)
+
+   need to read paper and see if I can find someting
+   will use claude with longer context 
+   see how to use longer and short context to see what we get
+   try to work from the plane
+    in healthrwo, hofully transition will go smoothly
+    did nothing for weekend
+    downloaded data
+    next to analzye it
+    downloading more
+    need to fred files
+    to be done
+
+    off to the room
+    workiking on downloading
+    do some work today
+    did  not get time
+    going to start downloads
+    working on the downloads
+    downloaded 2 sets
+    work on the rest tomowrrwo, wrote report
+    working on it.
+    still working on it. 
+    still working on it.
+    on friday.
+    on friday evening
+    starting download
+    downloaded fred
+    working on sunday
+
+workig on it on monday
+downloaded almost all
+sent request to get warton data 
+got accepted from wrds
+working on combniing pdfs now
+today will work on getting files
+wrds was in a long loop, stopped, changed dates. still running
+tomorrow try to fix it. 
+going try looping fix. 
+got one month working, now try 1 year
+full downloaded, now to see how to integrate it.
+going to extend bear market analysis to 2025
+did not download all
+account disabledd so will try to get it back 
+need to duplicate Lu & Murray paper so I can predict data
+now to create consolidated data. fields dont match
+working item
+created spine, now to add other items
+adding gspc 
+just set up paths, now to verify headers and write code
+got spx and vix into dataset
+working on dividends
+added dividends
+not to add last items
+items added, now to duplicate bear market
+got data combined, now to run simulations
+ran in to memory issues. 
+done with smaller file
+now next step in 
+did this: 
+    compute_vw_prices(chain, K1, K2, sigma)Step 4Clean chain + targets
+
+Will try next step
+skipped today
+may delay antoher day
+working on json
+got it working, need to put in next seions
+wk..w work on it today
+behind in  updates 
+working on codes nows
+working on website today: 
+going to take some time to work on it today 
+data incompatabilty.
+compute excess return done
+working on aggregate_monthly
+full pipeline one, now to compare results
+worked on recovering laptop
+recovered laptop
+also cheryl got graph work 
+got instructions for poetry
+will see what we can do
+poetry did not work
+got full instructions
+got it working
+up and running now need to test.
+got it running
+need to test 2nd code 
+still working on proposal
+timezones out of awack
+found example of awacs operator
+still on proposoal. got intor 
+woorkign on proposal
+working o nproposal
+still on proposal 
+still on proposal may have abm
+proposal done
+now to start research papers
+data not matching
+did not work yesterday
+worked on proposals and marketing plans
+submitted proposal
+working on nsf pitch
+sections 1 and 2 of pit done
+work on section 3 and 4
+done 2 revs, now t osubmet
+fixed nsf pitch as much as I could including looking at failure of last one.
+if this doesnt get accepted, maybe nee to chang PI. 
+need to figure out how to run code on my system
+go tcode for cheryls
+still on proposal got lot done for fellowship
+finished writing to ifc
+found bugs in html for priyanka
+working on kaggle
+shirnking pdfs
+got set of files
+test
+got homewor
+got restart workign
+got jsons done
+lets see if this works
